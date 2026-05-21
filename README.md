@@ -267,6 +267,21 @@ interface SitePruneModelAdapter {
 
 This keeps future changes contained. A new DB backend should implement the adapter instead of changing the tracker, importer, or analysis engine.
 
+## Package Strategy
+
+The initial npm package name is `site-prune`.
+
+```sh
+npm install site-prune
+```
+
+The name was checked against the npm registry on 2026-05-21 and was not published at that time. Future package splits can use scoped packages if the project grows:
+
+- `@siteprune/client`
+- `@siteprune/core`
+- `@siteprune/next`
+- `@siteprune/dashboard`
+
 ## Adapters
 
 Memory:
