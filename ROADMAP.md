@@ -42,7 +42,7 @@ Done when: a user can copy the example, run the SQL, add env vars, collect event
 - [x] Add internal/outbound click auto-tracking.
 - [x] Add CTA auto-tracking via `data-site-prune-cta`.
 - [x] Add bot filtering helper with a maintained default regex.
-- [ ] Add request body validation errors with stable error codes.
+- [x] Add request body validation errors with stable error codes.
 - [ ] Add rate-limit hook interface for route handlers.
 - [ ] Add queue retry limit and drop policy.
 - [ ] Add bundle size check target: client under 10KB gzip.
@@ -126,8 +126,8 @@ Done when: an outside user can understand the project, install it, run it, and o
 
 ## Near-Term Priority
 
-1. Add request body validation errors with stable error codes.
-2. Add rate-limit hook interface for route handlers.
-3. Add queue retry limit and drop policy.
-4. Add bundle size check target: client under 10KB gzip.
-5. Add npm audit/dependency hygiene notes for the example app.
+1. Add rate-limit hook interface for route handlers.
+2. Add queue retry limit and drop policy.
+3. Add bundle size check target: client under 10KB gzip.
+4. Add npm audit/dependency hygiene notes for the example app.
+5. Add CI for build, smoke, and example build.

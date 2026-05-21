@@ -115,6 +115,29 @@ export const POST = createSitePruneRouteHandler({
 
 This skips common crawlers and preview tools before events are inserted.
 
+## Route Error Format
+
+Route handler errors use a stable shape:
+
+```json
+{
+  "ok": false,
+  "error": {
+    "code": "invalid_payload",
+    "message": "Request body must be an event array or an object with an events array.",
+    "field": "events"
+  }
+}
+```
+
+Current error codes:
+
+- `invalid_json`
+- `invalid_payload`
+- `too_many_events`
+- `invalid_event`
+- `storage_error`
+
 ## Screaming Frog Import
 
 SitePrune treats crawler data as a first-class pruning signal.

@@ -8,6 +8,7 @@ import { isBotRequest, isBotUserAgent } from "./bot.js";
 import { createDashboardSummary } from "./dashboard.js";
 import { normalizeEvent } from "./events.js";
 import { parseScreamingFrogCsv, parseScreamingFrogCsvWithReport } from "./importers/screaming-frog.js";
+import { createSitePruneRouteHandler } from "./next.js";
 
 test("normalizes and aggregates events", () => {
   const events = [
@@ -154,3 +155,56 @@ test("bot helpers detect crawler user agents without blocking normal browsers", 
   });
   assert.equal(isBotRequest(request), true);
 });
+
+test("route handler returns stable validation errors", async () => {
+  const adapter = new MemorySitePruneAdapter();
+  const handler = createSitePruneRouteHandler({ adapter, maxEventsPerRequest: 1 });
+
+  const invalidJson = await handler(
+    new Request("https://example.com/api/site-prune", {
+      method: "POST",
+      body: "{"
+    })
+  );
+  assert.equal(invalidJson.status, 400);
+  assert.equal((await invalidJson.json()).error.code, "invalid_json");
+
+  const invalidPayload = await handler(jsonRequest({ eventType: "page_view" }));
+  assert.equal(invalidPayload.status, 400);
+  assert.equal((await invalidPayload.json()).error.code, "invalid_payload");
+
+  const tooMany = await handler(jsonRequest([{ eventType: "page_view" }, { eventType: "page_view" }]));
+  assert.equal(tooMany.status, 413);
+  assert.equal((await tooMany.json()).error.code, "too_many_events");
+
+  const invalidEvent = await handler(jsonRequest([{ eventType: "not_real" }]));
+  const invalidEventBody = await invalidEvent.json();
+  assert.equal(invalidEvent.status, 400);
+  assert.equal(invalidEventBody.error.code, "invalid_event");
+  assert.equal(invalidEventBody.error.field, undefined);
+});
+
+test("route handler returns a stable storage error", async () => {
+  const handler = createSitePruneRouteHandler({
+    adapter: {
+      async insertEvents() {
+        throw new Error("database is down");
+      }
+    }
+  });
+
+  const response = await handler(jsonRequest([{ eventType: "page_view", path: "/blog/a" }]));
+  const body = await response.json();
+
+  assert.equal(response.status, 500);
+  assert.equal(body.error.code, "storage_error");
+  assert.equal(body.error.message, "Failed to store SitePrune events.");
+});
+
+function jsonRequest(body: unknown): Request {
+  return new Request("https://example.com/api/site-prune", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body)
+  });
+}

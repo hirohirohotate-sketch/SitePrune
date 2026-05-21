@@ -54,6 +54,7 @@ export const POST = createSitePruneRouteHandler({
 
 The browser tracker records the initial `page_view` and SPA route-change `page_view` events by default, so App Router link transitions are counted.
 `isBotRequest` skips common crawlers and preview tools before events are inserted.
+Route errors use a stable `{ ok: false, error: { code, message, field } }` response for validation and storage failures.
 
 ## 5. Import Screaming Frog CSV
 

@@ -78,6 +78,8 @@ export const POST = createSitePruneRouteHandler({
 });
 ```
 
+Route errors use a stable `{ ok: false, error: { code, message, field } }` response. Codes include `invalid_json`, `invalid_payload`, `too_many_events`, `invalid_event`, and `storage_error`.
+
 ## 6. Start the Browser Tracker
 
 ```tsx
