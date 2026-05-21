@@ -1,6 +1,6 @@
 {
   "name": "site-prune",
-  "version": "0.1.0",
+  "version": "0.1.0-alpha.0",
   "description": "Lightweight content prune analytics for SEO operators.",
   "type": "module",
   "license": "MIT",
@@ -34,8 +34,18 @@
   },
   "files": [
     "dist",
+    "!dist/*.test.*",
+    "schema",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
+  ],
+  "keywords": [
+    "analytics",
+    "content-pruning",
+    "seo",
+    "screaming-frog",
+    "nextjs"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
