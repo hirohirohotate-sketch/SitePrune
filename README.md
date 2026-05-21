@@ -1,0 +1,221 @@
+# SitePrune
+
+SitePrune is a lightweight content pruning analytics library for SEO operators.
+
+It is not a GA4 or Umami clone. SitePrune focuses on one workflow:
+
+> Decide which pages should be kept, improved, merged, noindexed, linked more, or deleted.
+
+## 5-Minute Next.js Setup
+
+Install the library:
+
+```sh
+npm install site-prune
+```
+
+Create an event endpoint:
+
+```ts
+// app/api/site-prune/route.ts
+import { createSitePruneRouteHandler, isBotRequest } from "site-prune/next";
+import { SupabaseSitePruneAdapter } from "site-prune/adapters/supabase";
+import { createClient } from "@supabase/supabase-js";
+
+const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+
+export const POST = createSitePruneRouteHandler({
+  adapter: new SupabaseSitePruneAdapter(supabase),
+  isBot: isBotRequest
+});
+```
+
+Start the tracker in a client component:
+
+```tsx
+"use client";
+
+import { createTracker } from "site-prune";
+import { useEffect } from "react";
+
+export function SitePruneTracker() {
+  useEffect(() => {
+    const tracker = createTracker({ endpoint: "/api/site-prune" });
+    return () => tracker.destroy();
+  }, []);
+
+  return null;
+}
+```
+
+Run the SQL schema. For Supabase, use `schema/supabase.sql` in the SQL Editor. For plain PostgreSQL, use `schema/postgres.sql`.
+
+```sh
+psql "$DATABASE_URL" -f schema/postgres.sql
+```
+
+Roll up daily stats before viewing recommendations:
+
+```sql
+SELECT site_prune_rollup_daily(CURRENT_DATE - 30, CURRENT_DATE);
+```
+
+Analyze pages:
+
+```ts
+import { analyzePages } from "site-prune";
+
+const stats = await adapter.listPageDailyStats({ from: "2026-05-01", to: "2026-05-21" });
+const crawl = await adapter.listCrawlPages?.();
+const recommendations = analyzePages(stats, crawl ?? []);
+```
+
+## What It Tracks
+
+`createTracker` records these events by default:
+
+- `page_view`
+- SPA route-change `page_view` for History API navigation, including Next.js App Router transitions
+- `active_time`
+- `scroll_depth`
+- `internal_click`
+- `outbound_click`
+- `cta_click` for elements with `data-site-prune-cta`
+
+Manual events are available too:
+
+```ts
+tracker.trackCTA("signup_button");
+tracker.trackEvent("purchase", { amount: 1200 });
+```
+
+You can disable automatic SPA route tracking if your app wants to call `trackPageView` manually:
+
+```ts
+createTracker({
+  endpoint: "/api/site-prune",
+  autoRouteChanges: false
+});
+```
+
+The browser session id uses `sessionStorage`. SitePrune does not require cookies, IP storage, or fingerprinting.
+
+## Bot Filtering
+
+Use the built-in bot helper in your route handler:
+
+```ts
+import { createSitePruneRouteHandler, isBotRequest } from "site-prune/next";
+
+export const POST = createSitePruneRouteHandler({
+  adapter,
+  isBot: isBotRequest
+});
+```
+
+This skips common crawlers and preview tools before events are inserted.
+
+## Screaming Frog Import
+
+SitePrune treats crawler data as a first-class pruning signal.
+
+```ts
+import { parseScreamingFrogCsv } from "site-prune";
+
+const crawlPages = parseScreamingFrogCsv(csv);
+await adapter.upsertCrawlPages(crawlPages);
+```
+
+Supported columns include:
+
+- `Address`
+- `Status Code`
+- `Indexability`
+- `Title 1`
+- `H1-1`
+- `Word Count`
+- `Unique Inlinks`
+- `Unique Outlinks`
+- `Canonical Link Element 1`
+- `Last Modified`
+
+## Example App
+
+A runnable Next.js example lives in `examples/next-app`.
+
+```sh
+cd examples/next-app
+npm install
+npm run dev
+```
+
+The example includes:
+
+- event collection route
+- automatic browser tracker
+- Screaming Frog CSV upload UI
+- pruning dashboard
+- path search, date range, recommendation filter
+- page detail panel
+- memory mode fallback when Supabase env vars are missing
+
+For Supabase mode, run `schema/supabase.sql`, then set:
+
+```txt
+NEXT_PUBLIC_SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
+```
+
+See `docs/supabase.md` for the full Supabase setup.
+See `docs/postgres.md` for the plain PostgreSQL setup.
+
+## Stable Interfaces
+
+The public model boundary is intentionally small:
+
+- `SitePruneEvent`: browser event model
+- `CrawlPage`: imported crawler model
+- `PageDailyStats`: daily aggregation model
+- `PageRecommendation`: analysis output model
+- `SitePruneModelAdapter`: persistence boundary
+
+```ts
+interface SitePruneModelAdapter {
+  insertEvents(events: SitePruneEvent[]): Promise<void>;
+  upsertCrawlPages(pages: CrawlPage[]): Promise<void>;
+  listPageDailyStats(range: { from: string; to: string }): Promise<PageDailyStats[]>;
+  listCrawlPages?(): Promise<CrawlPage[]>;
+}
+```
+
+This keeps future changes contained. A new DB backend should implement the adapter instead of changing the tracker, importer, or analysis engine.
+
+## Adapters
+
+Memory:
+
+```ts
+import { MemorySitePruneAdapter } from "site-prune/adapters/memory";
+```
+
+PostgreSQL:
+
+```ts
+import { PostgresSitePruneAdapter } from "site-prune/adapters/postgres";
+```
+
+Supabase:
+
+```ts
+import { SupabaseSitePruneAdapter } from "site-prune/adapters/supabase";
+```
+
+## Development
+
+```sh
+npm install
+npm run build
+npm run smoke
+```
+
+See `ROADMAP.md` for the implementation plan.

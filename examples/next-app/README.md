@@ -1,0 +1,34 @@
+# SitePrune Next.js Example
+
+This example shows the smallest useful SitePrune setup:
+
+- `POST /api/site-prune` receives tracker events.
+- `POST /api/site-prune/import/screaming-frog` imports a Screaming Frog CSV export.
+- `/site-prune` renders pruning recommendations.
+- The client tracker records initial page views and App Router route changes automatically.
+- The event route uses `isBotRequest` to skip common crawlers.
+
+## Environment
+
+For a quick local demo, no environment variables are required. The example falls back to `MemorySitePruneAdapter`.
+
+For Supabase, run `schema/supabase.sql` in the Supabase SQL Editor, then set:
+
+```txt
+NEXT_PUBLIC_SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
+```
+
+Then install the client in your app:
+
+```sh
+npm install @supabase/supabase-js
+```
+
+Run the rollup after events are collected:
+
+```sql
+SELECT site_prune_rollup_daily(CURRENT_DATE - 30, CURRENT_DATE);
+```
+
+For plain PostgreSQL setup notes, see `../../docs/postgres.md`.
