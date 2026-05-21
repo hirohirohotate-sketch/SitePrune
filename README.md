@@ -292,6 +292,9 @@ import { SupabaseSitePruneAdapter } from "site-prune/adapters/supabase";
 npm install
 npm run build
 npm run smoke
+npm run size:client
 ```
+
+`size:client` checks the browser tracker import graph and fails if it exceeds 10KB gzip. Override the limit with `SITE_PRUNE_CLIENT_GZIP_LIMIT`.
 
 See `ROADMAP.md` for the implementation plan.

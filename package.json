@@ -39,7 +39,8 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "smoke": "node --test dist/*.test.js"
+    "smoke": "node --test dist/*.test.js",
+    "size:client": "npm run build && node scripts/check-client-size.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
