@@ -44,7 +44,7 @@ Done when: a user can copy the example, run the SQL, add env vars, collect event
 - [x] Add bot filtering helper with a maintained default regex.
 - [x] Add request body validation errors with stable error codes.
 - [x] Add rate-limit hook interface for route handlers.
-- [ ] Add queue retry limit and drop policy.
+- [x] Add queue retry limit and drop policy.
 - [ ] Add bundle size check target: client under 10KB gzip.
 
 Done when: default tracking is useful without custom event wiring, while still staying cookie-less and lightweight.
@@ -126,8 +126,8 @@ Done when: an outside user can understand the project, install it, run it, and o
 
 ## Near-Term Priority
 
-1. Add queue retry limit and drop policy.
-2. Add bundle size check target: client under 10KB gzip.
-3. Add npm audit/dependency hygiene notes for the example app.
-4. Add CI for build, smoke, and example build.
-5. Add package naming decision before publish.
+1. Add bundle size check target: client under 10KB gzip.
+2. Add npm audit/dependency hygiene notes for the example app.
+3. Add CI for build, smoke, and example build.
+4. Add package naming decision before publish.
+5. Add sample-site user implementation examples.

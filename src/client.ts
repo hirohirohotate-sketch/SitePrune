@@ -1,4 +1,5 @@
 import { normalizeEvent } from "./events.js";
+import { EventQueue } from "./queue.js";
 import { type JsonObject, type SitePruneEvent, type TrackerOptions, type TrackEventInput } from "./types.js";
 
 export interface SitePruneTracker {
@@ -14,12 +15,19 @@ export function createTracker(options: TrackerOptions = {}): SitePruneTracker {
   const endpoint = options.endpoint ?? "/api/site-prune";
   const batchSize = options.batchSize ?? 10;
   const maxQueueSize = options.maxQueueSize ?? 100;
+  const maxRetries = options.maxRetries ?? 3;
+  const dropPolicy = options.dropPolicy ?? "drop_oldest";
   const flushIntervalMs = options.flushIntervalMs ?? 5000;
   const activeTimeIntervalMs = options.activeTimeIntervalMs ?? 10000;
   const getPath = options.path ?? defaultPath;
-  const queue: SitePruneEvent[] = [];
+  const queue = new EventQueue<SitePruneEvent>({
+    maxSize: maxQueueSize,
+    maxRetries,
+    dropPolicy
+  });
   const sessionId = getSessionId();
   const cleanup: Array<() => void> = [];
+  let flushing = false;
   let flushTimer: ReturnType<typeof setInterval> | null = null;
   let activeTimer: ReturnType<typeof setInterval> | null = null;
   let lastActiveAt = Date.now();
@@ -27,7 +35,7 @@ export function createTracker(options: TrackerOptions = {}): SitePruneTracker {
   let lastTrackedPath = "";
 
   function track(input: Omit<TrackEventInput, "path" | "sessionId"> & { path?: string }): void {
-    queue.push(
+    queue.enqueue(
       normalizeEvent({
         ...input,
         path: input.path ?? getPath(),
@@ -35,7 +43,6 @@ export function createTracker(options: TrackerOptions = {}): SitePruneTracker {
       })
     );
 
-    while (queue.length > maxQueueSize) queue.shift();
     if (queue.length >= batchSize) void flush();
   }
 
@@ -66,11 +73,17 @@ export function createTracker(options: TrackerOptions = {}): SitePruneTracker {
   }
 
   async function flush(): Promise<void> {
-    if (queue.length === 0) return;
-    const batch = queue.splice(0, batchSize);
+    if (flushing || queue.length === 0) return;
+    flushing = true;
+    const batch = queue.take(batchSize);
 
-    await send(endpoint, batch).catch(() => {
-      queue.unshift(...batch);
+    await send(
+      endpoint,
+      batch.map((item) => item.value)
+    ).catch(() => {
+      queue.requeueFailed(batch);
+    }).finally(() => {
+      flushing = false;
     });
   }
 

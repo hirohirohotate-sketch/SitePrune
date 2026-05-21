@@ -117,6 +117,7 @@ export function SitePruneTracker() {
 Add `SitePruneTracker` to your root layout.
 
 The tracker also records `page_view` on SPA route changes by default. This covers Next.js App Router transitions without adding a Next-specific dependency.
+Client queue behavior is bounded by `maxQueueSize`, `maxRetries`, and `dropPolicy`, so failed sends cannot grow unbounded.
 
 ## 7. Import Screaming Frog CSV
 

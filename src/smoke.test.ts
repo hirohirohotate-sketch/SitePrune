@@ -9,6 +9,7 @@ import { createDashboardSummary } from "./dashboard.js";
 import { normalizeEvent } from "./events.js";
 import { parseScreamingFrogCsv, parseScreamingFrogCsvWithReport } from "./importers/screaming-frog.js";
 import { createSitePruneRouteHandler } from "./next.js";
+import { EventQueue } from "./queue.js";
 
 test("normalizes and aggregates events", () => {
   const events = [
@@ -237,6 +238,58 @@ test("route handler returns a stable storage error", async () => {
   assert.equal(response.status, 500);
   assert.equal(body.error.code, "storage_error");
   assert.equal(body.error.message, "Failed to store SitePrune events.");
+});
+
+test("event queue drops old events when full by default policy", () => {
+  const queue = new EventQueue<string>({
+    maxSize: 2,
+    maxRetries: 3,
+    dropPolicy: "drop_oldest"
+  });
+
+  assert.deepEqual(queue.enqueue("a"), []);
+  assert.deepEqual(queue.enqueue("b"), []);
+  const drops = queue.enqueue("c");
+  const batch = queue.take(10).map((item) => item.value);
+
+  assert.equal(drops[0]?.reason, "queue_full");
+  assert.equal(drops[0]?.item.value, "a");
+  assert.deepEqual(batch, ["b", "c"]);
+});
+
+test("event queue can drop newest events when configured", () => {
+  const queue = new EventQueue<string>({
+    maxSize: 2,
+    maxRetries: 3,
+    dropPolicy: "drop_newest"
+  });
+
+  queue.enqueue("a");
+  queue.enqueue("b");
+  const drops = queue.enqueue("c");
+  const batch = queue.take(10).map((item) => item.value);
+
+  assert.equal(drops[0]?.reason, "queue_full");
+  assert.equal(drops[0]?.item.value, "c");
+  assert.deepEqual(batch, ["a", "b"]);
+});
+
+test("event queue drops failed events after max retries", () => {
+  const queue = new EventQueue<string>({
+    maxSize: 2,
+    maxRetries: 1,
+    dropPolicy: "drop_oldest"
+  });
+
+  queue.enqueue("a");
+  const firstBatch = queue.take(1);
+  assert.deepEqual(queue.requeueFailed(firstBatch), []);
+  const secondBatch = queue.take(1);
+  const drops = queue.requeueFailed(secondBatch);
+
+  assert.equal(drops[0]?.reason, "max_retries");
+  assert.equal(drops[0]?.item.value, "a");
+  assert.equal(queue.length, 0);
 });
 
 function jsonRequest(body: unknown): Request {

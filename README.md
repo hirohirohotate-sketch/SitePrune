@@ -101,6 +101,19 @@ createTracker({
 });
 ```
 
+Queue behavior is bounded by default:
+
+```ts
+createTracker({
+  endpoint: "/api/site-prune",
+  maxQueueSize: 100,
+  maxRetries: 3,
+  dropPolicy: "drop_oldest"
+});
+```
+
+If the browser cannot send events, SitePrune retries each event up to `maxRetries`. When the queue is full, `drop_oldest` keeps recent behavior fresher; use `drop_newest` if you prefer preserving older events.
+
 The browser session id uses `sessionStorage`. SitePrune does not require cookies, IP storage, or fingerprinting.
 
 ## Bot Filtering

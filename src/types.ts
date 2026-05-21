@@ -24,6 +24,8 @@ export interface TrackerOptions {
   flushIntervalMs?: number;
   activeTimeIntervalMs?: number;
   maxQueueSize?: number;
+  maxRetries?: number;
+  dropPolicy?: "drop_oldest" | "drop_newest";
   path?: () => string;
   autoPageView?: boolean;
   autoScrollDepth?: boolean;
