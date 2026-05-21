@@ -106,6 +106,7 @@ Done when: SitePrune can combine traffic, crawl, and search signals into one pru
 - [x] Rewrite README around a 5-minute setup.
 - [ ] Add screenshots/GIFs.
 - [ ] Add architecture diagram.
+- [x] Add sample-site user implementation examples.
 - [ ] Add examples for Supabase, Postgres, and memory mode.
 - [ ] Add issue templates.
 - [ ] Add security and privacy policy.
@@ -127,8 +128,8 @@ Done when: an outside user can understand the project, install it, run it, and o
 
 ## Near-Term Priority
 
-1. Add sample-site user implementation examples.
-2. Add CHANGELOG and CONTRIBUTING.
-3. Add screenshots/GIFs.
-4. Add issue templates and security policy.
-5. Add release workflow.
+1. Add CHANGELOG and CONTRIBUTING.
+2. Add screenshots/GIFs.
+3. Add issue templates and security policy.
+4. Add release workflow.
+5. Add examples for Supabase, Postgres, and memory mode.

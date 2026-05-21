@@ -4,13 +4,18 @@ export default function HomePage() {
   return (
     <main style={{ maxWidth: 840, margin: "0 auto", padding: 32, fontFamily: "system-ui, sans-serif" }}>
       <h1 style={{ fontSize: 30, marginBottom: 12 }}>SitePrune Example Content</h1>
-      <p style={{ lineHeight: 1.7 }}>
-        This page exists so the tracker can collect page views, active time, scroll depth, internal clicks, outbound
-        clicks, and CTA clicks in a normal Next.js app.
-      </p>
-      <p style={{ lineHeight: 1.7 }}>
-        Open the dashboard after browsing this page for a bit. In memory mode, data resets when the dev server restarts.
-      </p>
+      <p style={{ lineHeight: 1.7 }}>Browse the sample articles to generate realistic SitePrune events.</p>
+      <ul style={{ lineHeight: 1.9 }}>
+        <li>
+          <Link href="/blog/react-seo">React SEO Cleanup Checklist</Link>
+        </li>
+        <li>
+          <Link href="/blog/old-affiliate-post">Old Affiliate Post Example</Link>
+        </li>
+        <li>
+          <Link href="/blog/internal-linking">Internal Linking Basics</Link>
+        </li>
+      </ul>
       <div style={{ display: "flex", gap: 12, marginTop: 24 }}>
         <Link href="/site-prune">Open dashboard</Link>
         <a href="https://www.screamingfrog.co.uk/seo-spider/" target="_blank" rel="noreferrer">

@@ -229,6 +229,7 @@ The example includes:
 
 - event collection route
 - automatic browser tracker
+- sample article pages with internal links, outbound links, CTAs, and custom events
 - Screaming Frog CSV upload UI
 - pruning dashboard
 - path search, date range, recommendation filter

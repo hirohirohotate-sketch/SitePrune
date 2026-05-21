@@ -11,8 +11,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body style={{ margin: 0, background: "#f7f7f5", color: "#181818" }}>
-        <SitePruneTrackerProvider />
-        {children}
+        <SitePruneTrackerProvider>{children}</SitePruneTrackerProvider>
       </body>
     </html>
   );

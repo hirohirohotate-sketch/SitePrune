@@ -9,6 +9,19 @@ This example shows the smallest useful SitePrune setup:
 - The event route uses `isBotRequest` to skip common crawlers.
 - The CSV import route returns a validation report for skipped rows, missing columns, and duplicate paths.
 
+## Implementation Examples
+
+- Tracker provider and `useSitePrune` hook: `app/site-prune/tracker-provider.tsx`
+- Initial page view, active time, scroll depth, click tracking: `app/layout.tsx`
+- CTA auto-tracking with `data-site-prune-cta`: `app/blog/react-seo/page.tsx`
+- Custom event tracking with `trackEvent`: `app/components/download-button.tsx`
+- Internal link tracking: `app/blog/internal-linking/page.tsx`
+- Outbound link tracking: `app/blog/react-seo/page.tsx`
+- Route handler with bot filtering and rate limiting: `app/api/site-prune/route.ts`
+- Demo memory rate limiter: `lib/rate-limit.ts`
+- Screaming Frog CSV import route: `app/api/site-prune/import/screaming-frog/route.ts`
+- Dashboard and import report UI: `app/site-prune/page.tsx`
+
 ## Environment
 
 For a quick local demo, no environment variables are required. The example falls back to `MemorySitePruneAdapter`.
