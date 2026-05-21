@@ -15,8 +15,8 @@ SitePrune is a content pruning analytics library, not a general analytics clone.
 - [x] Add Postgres, Supabase, and memory adapters.
 - [x] Add minimal Next.js route/dashboard example.
 - [x] Decide package naming before publish: initial package is `site-prune`.
-- [ ] Add `CHANGELOG.md`.
-- [ ] Add `CONTRIBUTING.md`.
+- [x] Add `CHANGELOG.md`.
+- [x] Add `CONTRIBUTING.md`.
 - [x] Add CI for build and smoke tests.
 
 Done when: a clean clone can run `npm install`, `npm run build`, and `npm run smoke`.
@@ -109,7 +109,7 @@ Done when: SitePrune can combine traffic, crawl, and search signals into one pru
 - [x] Add sample-site user implementation examples.
 - [ ] Add examples for Supabase, Postgres, and memory mode.
 - [ ] Add issue templates.
-- [ ] Add security and privacy policy.
+- [x] Add security and privacy policy.
 - [x] Add npm audit/dependency hygiene notes for the example app.
 - [ ] Add license headers if needed.
 - [ ] Add release workflow.
@@ -128,8 +128,8 @@ Done when: an outside user can understand the project, install it, run it, and o
 
 ## Near-Term Priority
 
-1. Add CHANGELOG and CONTRIBUTING.
-2. Add screenshots/GIFs.
-3. Add issue templates and security policy.
-4. Add release workflow.
-5. Add examples for Supabase, Postgres, and memory mode.
+1. Add screenshots/GIFs.
+2. Add issue templates.
+3. Add release workflow.
+4. Add examples for Supabase, Postgres, and memory mode.
+5. Publish `0.1.0-alpha.0` with npm alpha tag.

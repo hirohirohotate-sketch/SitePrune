@@ -318,3 +318,4 @@ cd examples/next-app && npm run build
 The GitHub Actions workflow runs these checks for the core library and the Next.js example.
 
 See `ROADMAP.md` for the implementation plan.
+See `CHANGELOG.md`, `CONTRIBUTING.md`, and `SECURITY.md` for release notes, contribution guidelines, and security policy.
