@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  core:
+    name: Core library
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Smoke tests
+        run: npm run smoke
+
+      - name: Client size check
+        run: npm run size:client
+
+  next-example:
+    name: Next.js example
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: examples/next-app/package-lock.json
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install example dependencies
+        working-directory: examples/next-app
+        run: npm ci
+
+      - name: Audit example dependencies
+        working-directory: examples/next-app
+        run: npm audit --audit-level=moderate
+
+      - name: Build example
+        working-directory: examples/next-app
+        run: npm run build

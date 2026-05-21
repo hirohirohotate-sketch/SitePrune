@@ -17,7 +17,7 @@ SitePrune is a content pruning analytics library, not a general analytics clone.
 - [ ] Decide package naming before publish: `site-prune` vs `@siteprune/core`.
 - [ ] Add `CHANGELOG.md`.
 - [ ] Add `CONTRIBUTING.md`.
-- [ ] Add CI for build and smoke tests.
+- [x] Add CI for build and smoke tests.
 
 Done when: a clean clone can run `npm install`, `npm run build`, and `npm run smoke`.
 
@@ -127,8 +127,8 @@ Done when: an outside user can understand the project, install it, run it, and o
 
 ## Near-Term Priority
 
-1. Add CI for build, smoke, size, and example build.
-2. Add package naming decision before publish.
-3. Add sample-site user implementation examples.
-4. Add CHANGELOG and CONTRIBUTING.
-5. Add screenshots/GIFs.
+1. Add package naming decision before publish.
+2. Add sample-site user implementation examples.
+3. Add CHANGELOG and CONTRIBUTING.
+4. Add screenshots/GIFs.
+5. Add issue templates and security policy.

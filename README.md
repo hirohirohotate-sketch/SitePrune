@@ -294,8 +294,11 @@ npm install
 npm run build
 npm run smoke
 npm run size:client
+cd examples/next-app && npm audit --audit-level=moderate
+cd examples/next-app && npm run build
 ```
 
 `size:client` checks the browser tracker import graph and fails if it exceeds 10KB gzip. Override the limit with `SITE_PRUNE_CLIENT_GZIP_LIMIT`.
+The GitHub Actions workflow runs these checks for the core library and the Next.js example.
 
 See `ROADMAP.md` for the implementation plan.
