@@ -184,6 +184,44 @@ test("route handler returns stable validation errors", async () => {
   assert.equal(invalidEventBody.error.field, undefined);
 });
 
+test("route handler supports rate limit hooks", async () => {
+  const adapter = new MemorySitePruneAdapter();
+  const handler = createSitePruneRouteHandler({
+    adapter,
+    rateLimit() {
+      return {
+        ok: false,
+        retryAfter: 30,
+        message: "Slow down."
+      };
+    }
+  });
+
+  const response = await handler(jsonRequest([{ eventType: "page_view", path: "/blog/a" }]));
+  const body = await response.json();
+
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get("retry-after"), "30");
+  assert.equal(body.error.code, "rate_limited");
+  assert.equal(body.error.message, "Slow down.");
+});
+
+test("route handler continues when the optional rate limit hook fails", async () => {
+  const adapter = new MemorySitePruneAdapter();
+  const handler = createSitePruneRouteHandler({
+    adapter,
+    rateLimit() {
+      throw new Error("limiter unavailable");
+    }
+  });
+
+  const response = await handler(jsonRequest([{ eventType: "page_view", path: "/blog/a" }]));
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.accepted, 1);
+});
+
 test("route handler returns a stable storage error", async () => {
   const handler = createSitePruneRouteHandler({
     adapter: {

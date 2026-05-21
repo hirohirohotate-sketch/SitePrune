@@ -80,6 +80,19 @@ export const POST = createSitePruneRouteHandler({
 
 Route errors use a stable `{ ok: false, error: { code, message, field } }` response. Codes include `invalid_json`, `invalid_payload`, `too_many_events`, `invalid_event`, and `storage_error`.
 
+Add a rate-limit hook if the endpoint is public:
+
+```ts
+export const POST = createSitePruneRouteHandler({
+  adapter: sitePruneAdapter,
+  isBot: isBotRequest,
+  rateLimit: async (request) => {
+    const allowed = await limiter.check(request);
+    return allowed ? { ok: true } : { ok: false, retryAfter: 60 };
+  }
+});
+```
+
 ## 6. Start the Browser Tracker
 
 ```tsx

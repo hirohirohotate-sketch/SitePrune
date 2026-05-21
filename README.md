@@ -26,7 +26,10 @@ const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env
 
 export const POST = createSitePruneRouteHandler({
   adapter: new SupabaseSitePruneAdapter(supabase),
-  isBot: isBotRequest
+  isBot: isBotRequest,
+  rateLimit: async (request) => {
+    return { ok: true };
+  }
 });
 ```
 
@@ -134,9 +137,33 @@ Current error codes:
 
 - `invalid_json`
 - `invalid_payload`
+- `rate_limited`
 - `too_many_events`
 - `invalid_event`
 - `storage_error`
+
+## Rate Limiting
+
+SitePrune keeps the rate limiter implementation outside the core library. Add your own Redis, Upstash, Cloudflare, or database-backed limiter through the route hook:
+
+```ts
+export const POST = createSitePruneRouteHandler({
+  adapter,
+  rateLimit: async (request) => {
+    const allowed = await limiter.check(request);
+
+    return allowed
+      ? { ok: true }
+      : {
+          ok: false,
+          retryAfter: 60,
+          message: "Too many SitePrune requests."
+        };
+  }
+});
+```
+
+When blocked, the route returns `429`, a `rate_limited` error code, and `Retry-After` when provided.
 
 ## Screaming Frog Import
 

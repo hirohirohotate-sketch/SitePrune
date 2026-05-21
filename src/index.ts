@@ -44,3 +44,4 @@ export type {
   TrackerOptions,
   TrackEventInput
 } from "./types.js";
+export type { SitePruneRateLimitResult } from "./next.js";

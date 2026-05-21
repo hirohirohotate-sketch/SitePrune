@@ -7,8 +7,17 @@ export { isBotRequest, isBotUserAgent } from "./bot.js";
 export interface SitePruneHandlerOptions {
   adapter: Pick<SitePruneModelAdapter, "insertEvents">;
   isBot?: (request: Request) => boolean;
+  rateLimit?: (request: Request) => Promise<SitePruneRateLimitResult> | SitePruneRateLimitResult;
   maxEventsPerRequest?: number;
 }
+
+export type SitePruneRateLimitResult =
+  | { ok: true }
+  | {
+      ok: false;
+      retryAfter?: number;
+      message?: string;
+    };
 
 export function createSitePruneRouteHandler(options: SitePruneHandlerOptions) {
   const maxEventsPerRequest = options.maxEventsPerRequest ?? 50;
@@ -16,6 +25,23 @@ export function createSitePruneRouteHandler(options: SitePruneHandlerOptions) {
   return async function POST(request: Request): Promise<Response> {
     if (options.isBot?.(request)) {
       return Response.json({ ok: true, skipped: "bot" });
+    }
+
+    const rateLimit = await checkRateLimit(options, request);
+    if (!rateLimit.ok) {
+      const headers = new Headers();
+      if (typeof rateLimit.retryAfter === "number") {
+        headers.set("Retry-After", String(Math.max(0, Math.ceil(rateLimit.retryAfter))));
+      }
+
+      return createErrorResponse(
+        {
+          code: "rate_limited",
+          message: rateLimit.message ?? "Too many SitePrune requests."
+        },
+        429,
+        headers
+      );
     }
 
     let payload: unknown;
@@ -75,6 +101,16 @@ export function createSitePruneRouteHandler(options: SitePruneHandlerOptions) {
 
     return Response.json({ ok: true, accepted: events.length });
   };
+}
+
+async function checkRateLimit(options: SitePruneHandlerOptions, request: Request): Promise<SitePruneRateLimitResult> {
+  if (!options.rateLimit) return { ok: true };
+
+  try {
+    return await options.rateLimit(request);
+  } catch {
+    return { ok: true };
+  }
 }
 
 function getEventInput(payload: unknown): TrackEventInput[] | null {
