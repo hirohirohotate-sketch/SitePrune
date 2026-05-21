@@ -109,6 +109,7 @@ Done when: SitePrune can combine traffic, crawl, and search signals into one pru
 - [ ] Add examples for Supabase, Postgres, and memory mode.
 - [ ] Add issue templates.
 - [ ] Add security and privacy policy.
+- [x] Add npm audit/dependency hygiene notes for the example app.
 - [ ] Add license headers if needed.
 - [ ] Add release workflow.
 - [ ] Publish alpha package.
@@ -126,8 +127,8 @@ Done when: an outside user can understand the project, install it, run it, and o
 
 ## Near-Term Priority
 
-1. Add npm audit/dependency hygiene notes for the example app.
-2. Add CI for build, smoke, size, and example build.
-3. Add package naming decision before publish.
-4. Add sample-site user implementation examples.
-5. Add CHANGELOG and CONTRIBUTING.
+1. Add CI for build, smoke, size, and example build.
+2. Add package naming decision before publish.
+3. Add sample-site user implementation examples.
+4. Add CHANGELOG and CONTRIBUTING.
+5. Add screenshots/GIFs.

@@ -16,6 +16,9 @@
     "react-dom": "^19.0.0",
     "site-prune": "file:../.."
   },
+  "overrides": {
+    "postcss": "^8.5.10"
+  },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",

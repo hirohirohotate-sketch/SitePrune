@@ -234,6 +234,7 @@ The example includes:
 - path search, date range, recommendation filter
 - page detail panel
 - memory mode fallback when Supabase env vars are missing
+- dependency hygiene notes for audit warnings
 
 For Supabase mode, run `schema/supabase.sql`, then set:
 

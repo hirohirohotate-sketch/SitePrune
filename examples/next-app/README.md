@@ -26,6 +26,18 @@ Then install the client in your app:
 npm install @supabase/supabase-js
 ```
 
+## Dependency Hygiene
+
+This example pins `postcss` through `overrides` because current Next.js 15 releases can install a transitive PostCSS version flagged by `npm audit`.
+
+```json
+"overrides": {
+  "postcss": "^8.5.10"
+}
+```
+
+Do not use `npm audit fix --force` blindly here; it may downgrade or otherwise rewrite framework versions in a way that breaks the example. Prefer targeted overrides or framework upgrades.
+
 Run the rollup after events are collected:
 
 ```sql
