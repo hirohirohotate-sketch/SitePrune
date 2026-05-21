@@ -3,8 +3,12 @@ import {
   SITE_PRUNE_CRAWL_SCHEMA_VERSION,
   type CrawlPage,
   type CrawlPageInput,
+  type ImportWarning,
+  type ScreamingFrogImportResult,
   type ScreamingFrogRow
 } from "../types.js";
+
+const requiredColumnGroups = [["Address", "URL"]];
 
 export function fromScreamingFrogRows(rows: ScreamingFrogRow[]): CrawlPage[] {
   return rows.map((row) =>
@@ -29,16 +33,101 @@ export function fromScreamingFrogRows(rows: ScreamingFrogRow[]): CrawlPage[] {
 }
 
 export function parseScreamingFrogCsv(csv: string): CrawlPage[] {
-  const [headerRow, ...bodyRows] = parseCsv(csv);
-  if (!headerRow || headerRow.length === 0) return [];
+  return parseScreamingFrogCsvWithReport(csv).pages;
+}
 
-  return fromScreamingFrogRows(
-    bodyRows
-      .filter((row) => row.some((cell) => cell.trim() !== ""))
-      .map((row) =>
-        Object.fromEntries(headerRow.map((header, index) => [header, row[index] ?? ""])) as ScreamingFrogRow
-      )
-  );
+export function parseScreamingFrogCsvWithReport(csv: string): ScreamingFrogImportResult {
+  const [headerRow, ...bodyRows] = parseCsv(csv);
+  const headers = (headerRow ?? []).map((header) => header.trim());
+  const warnings: ImportWarning[] = [];
+  const missingColumns = getMissingColumns(headers);
+  const pages: CrawlPage[] = [];
+  const seenPaths = new Set<string>();
+  const duplicatePaths = new Set<string>();
+
+  if (!headerRow || headers.length === 0 || headers.every((header) => header === "")) {
+    return {
+      pages,
+      report: {
+        totalRows: 0,
+        importedRows: 0,
+        skippedRows: 0,
+        missingColumns: ["Address or URL"],
+        duplicatePaths: [],
+        warnings: [
+          {
+            code: "missing_required_columns",
+            message: "CSV header is missing Address or URL."
+          }
+        ]
+      }
+    };
+  }
+
+  if (missingColumns.length > 0) {
+    warnings.push({
+      code: "missing_required_columns",
+      message: `Missing required column group: ${missingColumns.join(", ")}.`
+    });
+  }
+
+  let skippedRows = 0;
+
+  for (const [index, row] of bodyRows.entries()) {
+    const rowNumber = index + 2;
+
+    if (row.every((cell) => cell.trim() === "")) {
+      skippedRows += 1;
+      warnings.push({
+        code: "empty_row",
+        message: "Skipped empty row.",
+        rowNumber
+      });
+      continue;
+    }
+
+    const mappedRow = Object.fromEntries(headers.map((header, columnIndex) => [header, row[columnIndex] ?? ""])) as ScreamingFrogRow;
+    const url = readString(mappedRow, "Address", "URL");
+
+    if (!url) {
+      skippedRows += 1;
+      warnings.push({
+        code: "missing_path",
+        message: "Skipped row because Address/URL is empty.",
+        rowNumber
+      });
+      continue;
+    }
+
+    const [page] = fromScreamingFrogRows([mappedRow]);
+
+    if (seenPaths.has(page.path)) {
+      skippedRows += 1;
+      duplicatePaths.add(page.path);
+      warnings.push({
+        code: "duplicate_path",
+        message: `Skipped duplicate path: ${page.path}.`,
+        rowNumber,
+        path: page.path
+      });
+      continue;
+    }
+
+    seenPaths.add(page.path);
+    pages.push(page);
+  }
+
+  return {
+    pages,
+    report: {
+      totalRows: bodyRows.length,
+      importedRows: pages.length,
+      skippedRows,
+      missingColumns,
+      duplicatePaths: [...duplicatePaths].sort(),
+      warnings
+    }
+  };
 }
 
 export function normalizeCrawlPage(input: CrawlPageInput): CrawlPage {
@@ -86,6 +175,12 @@ function emptyToNull(value: string | null | undefined): string | null {
 
 function finiteNumberOrNull(value: number | null | undefined): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function getMissingColumns(headers: string[]): string[] {
+  return requiredColumnGroups
+    .filter((group) => group.every((column) => !headers.includes(column)))
+    .map((group) => group.join(" or "));
 }
 
 function parseCsv(csv: string): string[][] {

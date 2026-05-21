@@ -7,7 +7,7 @@ import { analyzePages } from "./analysis.js";
 import { isBotRequest, isBotUserAgent } from "./bot.js";
 import { createDashboardSummary } from "./dashboard.js";
 import { normalizeEvent } from "./events.js";
-import { parseScreamingFrogCsv } from "./importers/screaming-frog.js";
+import { parseScreamingFrogCsv, parseScreamingFrogCsvWithReport } from "./importers/screaming-frog.js";
 
 test("normalizes and aggregates events", () => {
   const events = [
@@ -55,6 +55,38 @@ test("imports Screaming Frog CSV and feeds recommendations", () => {
   assert.equal(crawl[0]?.path, "/blog/old");
   assert.equal(crawl[0]?.canonical, "/blog/new");
   assert.equal(recommendations[0]?.kind, "MERGE");
+});
+
+test("imports Screaming Frog CSV with a validation report", () => {
+  const result = parseScreamingFrogCsvWithReport(
+    [
+      "Address,Status Code,Title 1",
+      "https://example.com/blog/a,200,A",
+      "https://example.com/blog/a,200,A duplicate",
+      ",200,No address",
+      "",
+      "https://example.com/blog/b,404,B"
+    ].join("\n")
+  );
+
+  assert.equal(result.pages.length, 2);
+  assert.equal(result.report.totalRows, 5);
+  assert.equal(result.report.importedRows, 2);
+  assert.equal(result.report.skippedRows, 3);
+  assert.deepEqual(result.report.duplicatePaths, ["/blog/a"]);
+  assert.equal(result.report.warnings.some((warning) => warning.code === "duplicate_path"), true);
+  assert.equal(result.report.warnings.some((warning) => warning.code === "missing_path"), true);
+  assert.equal(result.report.warnings.some((warning) => warning.code === "empty_row"), true);
+});
+
+test("reports missing Screaming Frog URL columns without breaking the legacy parser", () => {
+  const result = parseScreamingFrogCsvWithReport("Status Code,Title 1\n200,A");
+  const legacy = parseScreamingFrogCsv("Status Code,Title 1\n200,A");
+
+  assert.deepEqual(result.pages, []);
+  assert.deepEqual(legacy, []);
+  assert.deepEqual(result.report.missingColumns, ["Address or URL"]);
+  assert.equal(result.report.warnings.some((warning) => warning.code === "missing_required_columns"), true);
 });
 
 test("adapter boundary stores events and crawler pages independently", async () => {

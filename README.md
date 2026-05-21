@@ -126,6 +126,17 @@ const crawlPages = parseScreamingFrogCsv(csv);
 await adapter.upsertCrawlPages(crawlPages);
 ```
 
+Use the report variant when you want import diagnostics:
+
+```ts
+import { parseScreamingFrogCsvWithReport } from "site-prune";
+
+const { pages, report } = parseScreamingFrogCsvWithReport(csv);
+
+console.log(report.importedRows, report.skippedRows, report.missingColumns, report.duplicatePaths);
+await adapter.upsertCrawlPages(pages);
+```
+
 Supported columns include:
 
 - `Address`
@@ -138,6 +149,8 @@ Supported columns include:
 - `Unique Outlinks`
 - `Canonical Link Element 1`
 - `Last Modified`
+
+The report includes total rows, imported rows, skipped rows, missing required columns, duplicate paths, and row-level warnings.
 
 ## Example App
 

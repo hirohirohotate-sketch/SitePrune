@@ -64,6 +64,7 @@ POST /api/site-prune/import/screaming-frog
 ```
 
 The example dashboard includes an upload form.
+The upload response includes an import report with skipped rows, missing columns, duplicate paths, and warnings.
 
 ## 6. Roll Up Daily Stats
 

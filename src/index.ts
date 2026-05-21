@@ -17,19 +17,24 @@ export { normalizePath } from "./path.js";
 export {
   fromScreamingFrogRows,
   normalizeCrawlPage,
-  parseScreamingFrogCsv
+  parseScreamingFrogCsv,
+  parseScreamingFrogCsvWithReport
 } from "./importers/screaming-frog.js";
 export type {
   AnalysisThresholds,
   AnalyzeOptions,
   CrawlPage,
   CrawlPageInput,
+  ImportWarning,
+  ImportWarningCode,
   JsonObject,
   JsonValue,
   PageDailyStats,
   PageMetrics,
   PageRecommendation,
   RecommendationKind,
+  ScreamingFrogImportReport,
+  ScreamingFrogImportResult,
   ScreamingFrogRow,
   ScoreWeights,
   SitePruneEvent,

@@ -68,6 +68,29 @@ export interface ScreamingFrogRow {
   [column: string]: string | number | null | undefined;
 }
 
+export type ImportWarningCode = "empty_row" | "missing_path" | "duplicate_path" | "missing_required_columns";
+
+export interface ImportWarning {
+  code: ImportWarningCode;
+  message: string;
+  rowNumber?: number;
+  path?: string;
+}
+
+export interface ScreamingFrogImportReport {
+  totalRows: number;
+  importedRows: number;
+  skippedRows: number;
+  missingColumns: string[];
+  duplicatePaths: string[];
+  warnings: ImportWarning[];
+}
+
+export interface ScreamingFrogImportResult {
+  pages: CrawlPage[];
+  report: ScreamingFrogImportReport;
+}
+
 export interface CrawlPageInput {
   url?: string | null;
   path?: string | null;

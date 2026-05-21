@@ -106,17 +106,19 @@ The tracker also records `page_view` on SPA route changes by default. This cover
 ## 7. Import Screaming Frog CSV
 
 ```ts
-import { parseScreamingFrogCsv } from "site-prune";
+import { parseScreamingFrogCsvWithReport } from "site-prune";
 import { sitePruneAdapter } from "@/lib/site-prune";
 
 export async function POST(request: Request) {
   const csv = await request.text();
-  const pages = parseScreamingFrogCsv(csv);
+  const { pages, report } = parseScreamingFrogCsvWithReport(csv);
   await sitePruneAdapter.upsertCrawlPages(pages);
 
-  return Response.json({ ok: true, imported: pages.length });
+  return Response.json({ ok: true, imported: pages.length, report });
 }
 ```
+
+The report shows imported rows, skipped rows, missing URL columns, duplicate paths, and row-level warnings.
 
 ## 8. Roll Up Daily Stats
 

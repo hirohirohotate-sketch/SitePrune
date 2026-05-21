@@ -7,6 +7,7 @@ This example shows the smallest useful SitePrune setup:
 - `/site-prune` renders pruning recommendations.
 - The client tracker records initial page views and App Router route changes automatically.
 - The event route uses `isBotRequest` to skip common crawlers.
+- The CSV import route returns a validation report for skipped rows, missing columns, and duplicate paths.
 
 ## Environment
 
